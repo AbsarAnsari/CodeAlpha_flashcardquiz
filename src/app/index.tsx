@@ -1,98 +1,107 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+import { CustomButton } from '@/components/CustomButton';
+import { EmptyState } from '@/components/EmptyState';
+import { ErrorNotice } from '@/components/ErrorNotice';
+import { Header } from '@/components/Header';
+import { LoadingScreen } from '@/components/LoadingScreen';
+import { Screen } from '@/components/Screen';
+import { useFlashcards } from '@/hooks/useFlashcards';
+import { useTheme } from '@/hooks/use-theme';
 
 export default function HomeScreen() {
+  const theme = useTheme();
+  const { flashcards, loading, error } = useFlashcards();
+
+  if (loading) {
+    return <LoadingScreen />;
+  }
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <Screen>
+      <Header title="Flashcard Quiz" subtitle="Your personal learning space" />
+      <View style={styles.welcome}>
+        <Text style={[styles.eyebrow, { color: theme.primary }]}>A LITTLE PROGRESS, EVERY DAY</Text>
+        <Text style={[styles.title, { color: theme.text }]}>Welcome back</Text>
+        <Text style={[styles.description, { color: theme.muted }]}>
+          Build a learning habit, one card at a time.
+        </Text>
+      </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      <View style={[styles.statCard, { backgroundColor: theme.primary }]}>
+        <View>
+          <Text style={styles.statLabel}>YOUR LIBRARY</Text>
+          <Text style={styles.statCount}>{flashcards.length}</Text>
+          <Text style={styles.statDescription}>
+            {flashcards.length === 1 ? 'flashcard ready to review' : 'flashcards ready to review'}
+          </Text>
+        </View>
+        <View style={styles.statMark}>
+          <Text style={styles.statMarkText}>✦</Text>
+        </View>
+      </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+      {error ? <ErrorNotice message={error} /> : null}
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      {flashcards.length === 0 && !error ? (
+        <EmptyState
+          title="Start your first deck"
+          description="Add a question and answer to create your first flashcard. Your study library will grow from there."
+          icon="study"
+        />
+      ) : null}
+
+      <View style={styles.actions}>
+        <CustomButton
+          title="Start studying"
+          onPress={() => router.push('/study')}
+          icon="study"
+        />
+        <CustomButton
+          title="Manage flashcards"
+          onPress={() => router.push('/manage')}
+          icon="manage"
+          variant="secondary"
+        />
+        <CustomButton
+          title="Add new flashcard"
+          onPress={() => router.push('/add')}
+          icon="add"
+          variant="outline"
+        />
+      </View>
+      <Text style={[styles.footer, { color: theme.muted }]}>Small steps add up. Keep going.</Text>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
+  welcome: { gap: 7, marginBottom: 20 },
+  eyebrow: { fontSize: 10, fontWeight: '800', letterSpacing: 1.4, marginBottom: 3 },
+  title: { fontSize: 29, lineHeight: 35, fontWeight: '800' },
+  description: { fontSize: 14, lineHeight: 21 },
+  statCard: {
+    minHeight: 142,
+    borderRadius: 24,
+    padding: 22,
     flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    justifyContent: 'space-between',
+    marginBottom: 20,
   },
-  heroSection: {
+  statLabel: { color: '#E8E6FF', fontSize: 11, fontWeight: '800', letterSpacing: 1.4 },
+  statCount: { color: '#FFFFFF', fontSize: 36, lineHeight: 43, fontWeight: '800', marginTop: 4 },
+  statDescription: { color: '#E8E6FF', fontSize: 13 },
+  statMark: {
+    width: 54,
+    height: 54,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    backgroundColor: 'rgba(255,255,255,0.18)',
   },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  statMarkText: { color: '#FFFFFF', fontSize: 30 },
+  actions: { gap: 12, marginTop: 20 },
+  footer: { textAlign: 'center', fontSize: 12, marginTop: 25 },
 });

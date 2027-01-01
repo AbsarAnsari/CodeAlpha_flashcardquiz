@@ -1,56 +1,57 @@
-# Welcome to your Expo app 👋
+# Flashcard Quiz
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A focused, mobile-first flashcard app built with Expo, React Native, TypeScript, Expo Router, and React Native Firebase. Create a personal study deck, review cards with an animated answer reveal, and keep your library in sync across sessions.
 
-## Get started
+## Features
 
-1. Install dependencies
+- Anonymous Firebase Authentication in the background; there are no login or registration screens.
+- User-scoped Firestore storage at `users/{userId}/flashcards/{flashcardId}`.
+- Live flashcard updates with create, read, update, and delete operations.
+- Study mode with animated question/answer flips, progress, and boundary-aware navigation.
+- Searchable flashcard management with edit and delete confirmation.
+- Validated add and edit forms with loading and error feedback.
+- Light and dark appearance, safe-area-aware layouts, and accessible controls.
 
-   ```bash
-   npm install
-   ```
+## Requirements
 
-2. Start the app
+- Node.js and npm
+- Android Studio with an emulator, or a connected Android device
+- An Expo development build (React Native Firebase does not run in Expo Go)
 
-   ```bash
-   npx expo start
-   ```
+The project uses the existing Firebase Android configuration. Keep `google-services.json`, the Android application ID, and the native Firebase setup in place. Anonymous Authentication must be enabled in Firebase, and Firestore rules should restrict access to each authenticated user's own `users/{userId}/flashcards` collection.
 
-In the output, you'll find options to open the app in a
+## Install and run
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+From the project root in Windows PowerShell:
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```powershell
+npm.cmd install
+npx.cmd expo run:android
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+The Android command builds and installs the native development app. After the first build, start Metro for the development client with:
 
-### Other setup steps
+```powershell
+npx.cmd expo start --dev-client
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+To rebuild the native app after changing native dependencies or configuration:
 
-## Learn more
+```powershell
+npx.cmd expo run:android
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Quality checks
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```powershell
+npx.cmd expo lint
+npx.cmd tsc --noEmit
+```
 
-## Join the community
+## Project layout
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `src/app/` — Expo Router home, study, manage, add, and edit screens.
+- `src/components/` — shared cards, forms, buttons, progress, and feedback UI.
+- `src/context/` and `src/hooks/` — anonymous auth state and live flashcard state.
+- `src/firebase/` and `src/services/` — Firebase instances and data operations.
+- `src/types/`, `src/constants/`, and `src/utils/` — shared data types, theme, and validation.
